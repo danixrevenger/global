@@ -1,0 +1,19 @@
+# Cache de Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Entornos virtuales (si usas venv)
+.venv/
+venv/
+ENV/
+
+# Archivos de configuración locales y contraseñas
+.env
+config.local.ini
+
+# Archivos temporales del sistema o editores
+.vscode/
+.idea/
+Thumbs.db
