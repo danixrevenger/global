@@ -30,10 +30,10 @@ class Handler:
             return lib.NotFound(self._start_response)()
 
     def GET(self) -> list[bytes]:
-        return [b'404 Not Found']
+        return lib.NotFound(self._start_response)()
 
     def POST(self) -> list[bytes]:
-        return [b'404 Not Found']
+        return lib.NotFound(self._start_response)()
 
     def start(self):
         status = '200 OK'
@@ -46,23 +46,26 @@ def html_encode(html) -> list[bytes]:
 def render_pg_status() -> str:
     # Parámetros de conexión
     db_config = {
-        "host": "localhost",
-        "port": "5432",
-        "database": "postgres",
-        "user": "postgres",
-        "password": "446512"
+        'host': 'localhost',
+        'port': '5432',
+        'dbname': 'postgres',
+        'user': 'postgres',
+        'password': '446512',
         }
     try:
-        # Intentamos levantar el puente hacia PostgreSQL
-        conn = psycopg2.connect(**db_config)
+        conn = psycopg2.connect(
+            ' '.join(f"{key}={value}" for key, value in db_config.items())
+            )
         cursor = conn.cursor()
-        # Le pedimos al motor que ejecute una consulta nativa de verificación
-        cursor.execute("SELECT version();")
-        db_version = cursor.fetchone()[0]
-        # Cerramos los flujos
+
+        cursor.execute("SELECT version()")
+        db_version = "Unknown"
+        if row := cursor.fetchone():
+            db_version = row[0]
+
         cursor.close()
         conn.close()
-        # HTML si la conexión es exitosa
+
         html = f"""
         <html>
             <body style="font-family: Arial, sans-serif; margin: 40px; background: #f4f9f4;">
@@ -75,7 +78,6 @@ def render_pg_status() -> str:
         </html>
         """
     except Exception as e:
-        # HTML si ocurre un fallo en el conector
         html = f"""
         <html>
             <body style="font-family: Arial, sans-serif; margin: 40px; background: #fff5f5;">

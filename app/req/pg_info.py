@@ -1,4 +1,4 @@
-import main
+import main as main
 
 class PGInfo(main.Handler):
     def GET(self):
